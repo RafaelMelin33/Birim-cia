@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <header class="d-flex between">
+        <a href="{{ url_for('index') }}"><img src="{{ url_for('static', filename='img/logo.png') }}" alt="Logo da Birimácia"></a>
+        <h1>Birimácia</h1>
+        <nav class="d-flex between">
+            <a href="{{ url_for('index') }}#">Sobre nós</a>
+            <a href="{{ url_for('index') }}#">Serviços</a>
+            <a href="{{ url_for('medicamentos') }}">Medicamentos</a> {% if usuario_logado %} {% if session.get('tipo') == 1 %}
+            <a href="{{ url_for('dashboard_adm') }}">Dashboard</a> {% endif %}
+            <a href="{{ url_for('logout') }}">Sair</a> {% else %}
+            <a href="{{url_for('login')}}">Login</a> {% endif %}
+        </nav>
+    </header>
+    <main>
+        {% with messages = get_flashed_messages(with_categories=true) %} {% if messages %}
+        <div class="flash-messages">
+            {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %} {% endwith %}
+        <section id="cadastro d-flex column around">
+            <div class="fundo_form">
+                <h1>Cadastro</h1>
+                <form action="{{ url_for('cadastro') }}" method="post" class="d-flex column around">
+                    <label for="nome">Nome:</label>
+                    <input type="text" id="nome" name="nome" required placeholder="Digite seu nome">
+
+                    <label for="email">Email:</label>
+                    <input type="email" id="email" name="email" placeholder="Digite seu email" required>
+
+                    <label for="cpf">CPF:</label>
+                    <input type="text" minlength="11" maxlength="11" pattern="\d{11}" name="cpf" id="cpf" placeholder="Digite seu CPF" oninput="this.value = this.value.replace(/\D/g , '')" required>
+
+                    <label for="senha">Senha:</label>
+                    <input type="password" id="senha" name="senha" required oninput="validaTudo()" placeholder="Digite sua senha">
+
+                    <div class="senha">
+                        <p class="erroSenha" id="especial">* Caracter especial</p>
+                        <p class="erroSenha" id="numero">* Número</p>
+                        <p class="erroSenha" id="maiuscula">* Maiúscula</p>
+                        <p class="erroSenha" id="minuscula">* Minúscula</p>
+                        <p class="erroSenha" id="quantidade">* Mínimo 8 caracteres</p>
+                    </div>
+
+                    <label for="senha">Confirmar senha:</label>
+                    <input type="password" id="confirmaSenha" name="senha" required oninput="validaTudo()" placeholder="Confirme sua senha">
+
+                    <div class="senha">
+                        <p class="erroSenha" id="senhasNaoCoincidem">* Senhas não coincidem</p>
+                    </div>
+
+                    <button type="submit" id="btnSubmit" disabled>Próximo</button>
+                    <a href="{{url_for('login')}}" class="link_form">Já tenho login</a>
+                </form>
+            </div>
+        </section>
+    </main>
+    <footer class="d-flex center">
+        <p>&copy; 2025 Birimácia. Todos os direitos reservados.</p>
+    </footer>
+    <!-- <script src="{{ url_for('static', filename='js/script.js') }}"></script> -->
+    <script>
+        const senhaCadastro = document.getElementById('senha');
+        const confirmaCadastro = document.getElementById('confirmaSenha');
+        const btnSubmit = document.getElementById('btnSubmit');
+
+        if (senhaCadastro && confirmaCadastro) {
+            senhaCadastro.addEventListener('input', validaTudo);
+            confirmaCadastro.addEventListener('input', validaTudo);
+        }
+
+        function validaTudo() {
+            var senha = document.getElementById('senha').value;
+            var confirmarSenha = document.getElementById('confirmaSenha').value;
+
+            document.getElementById('minuscula').style.color = 'red';
+            document.getElementById('maiuscula').style.color = 'red';
+            document.getElementById('numero').style.color = 'red';
+            document.getElementById('especial').style.color = 'red';
+            document.getElementById('senhasNaoCoincidem').style.color = 'red';
+            document.getElementById('senhasNaoCoincidem').innerText = '* Senhas não coincidem';
+            document.getElementById('quantidade').style.color = 'red';
+
+            // Atualiza indicadores de força
+            for (let i = 0; i < senha.length; i++) {
+                const c = senha[i];
+                if (c >= 'a' && c <= 'z') {
+                    document.getElementById('minuscula').style.color = 'green';
+                } else if (c >= 'A' && c <= 'Z') {
+                    document.getElementById('maiuscula').style.color = 'green';
+                } else if (c >= '0' && c <= '9') {
+                    document.getElementById('numero').style.color = 'green';
+                } else if ('!@#$%^&*()_+[]{}|:;,.<>?'.includes(c)) {
+                    document.getElementById('especial').style.color = 'green';
+                }
+            }
+
+            if (senha.length >= 8) {
+                document.getElementById('quantidade').style.color = 'green';
+            }
+
+            // Verifica coincidência
+            if (senha && senha === confirmarSenha) {
+                document.getElementById('senhasNaoCoincidem').style.color = 'green';
+                document.getElementById('senhasNaoCoincidem').innerText = '* Senhas coincidem';
+            }
+
+            // Habilita botão se todos forem verdes
+            if (document.getElementById('minuscula').style.color === 'green') {
+                okMinuscula = true;
+            }
+            if (document.getElementById('maiuscula').style.color === 'green') {
+                okMaiuscula = true;
+            }
+            if (document.getElementById('numero').style.color === 'green') {
+                okNumero = true;
+            }
+            if (document.getElementById('especial').style.color === 'green') {
+                okEspecial = true;
+            }
+            if (document.getElementById('senhasNaoCoincidem').style.color === 'green') {
+                okCoincide = true;
+            }
+            if (document.getElementById('quantidade').style.color === 'green') {
+                okQuantidade = true;
+            }
+            if (okMinuscula && okMaiuscula && okNumero && okEspecial && okCoincide && okQuantidade) {
+                btnSubmit.disabled = false;
+            } else {
+                btnSubmit.disabled = true;
+            }
+        }
+    </script>
+</body>
+
+</html>

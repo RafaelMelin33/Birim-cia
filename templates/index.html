@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Birimácia</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <header class="d-flex between">
+        <a href="{{ url_for('index') }}"><img src="{{ url_for('static', filename='img/logo.png') }}" alt="Logo da Birimácia"></a>
+        <h1>Birimácia</h1>
+        <nav class="d-flex between">
+            <a href="#sobre_nos">Sobre nós</a>
+            <a href="#servicos">Serviços</a>
+            <a href="{{ url_for('medicamentos') }}">Medicamentos</a> {% if usuario_logado %} {% if session.get('tipo') == 1 %}
+            <a href="{{ url_for('dashboard_adm') }}">Dashboard</a> {% endif %}
+            <a href="{{ url_for('logout') }}">Sair</a> {% else %}
+            <a href="{{url_for('login')}}">Login</a> {% endif %}
+        </nav>
+    </header>
+    <main>
+        {% with messages = get_flashed_messages(with_categories=true) %} {% if messages %}
+        <div class="flash-messages">
+            {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %} {% endwith %}
+        <section id="sobre_nos" class="d-flex column around">
+            <!-- <audio controls autoplay style="display: none;">
+                <source src="{{ url_for('static', filename='audio/musica.mp3') }}" type="audio/mpeg">
+            </audio> -->
+            <h1>Sobre nós</h1>
+            <div class="card_g">
+                <p>Somos a Birimácia, uma farmácia fundada em Birigui e atuante de forma tradicional desde 1954. Em 2025, iniciamos um novo capítulo em nossa história, inovando com a implementação de um sistema moderno que eleva a qualidade do nosso atendimento
+                    e dos nossos serviços.</p>
+            </div>
+        </section>
+        <section id="servicos" class="vermelho">
+            <h1>Serviços</h1>
+            <div class="d-flex around">
+                <div class="card_p">
+                    <h2>Verificação da pressão arterial</h2>
+                    <p>A verificação da pressão arterial é um serviço rápido e seguro realizado pelo farmacêutico para avaliar se a pressão está dentro dos níveis adequados.</p>
+                </div>
+                <div class="card_p">
+                    <h2>Venda de medicamentos</h2>
+                    <p>A venda de medicamentos envolve disponibilizar ao cliente produtos de qualidade, com segurança e orientação adequada.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+    <footer class="d-flex center">
+        <p>&copy; 2025 Birimácia. Todos os direitos reservados.</p>
+    </footer>
+</body>
+
+</html>
